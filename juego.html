@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 SampleQuest - El Juego de la Muestra</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0c29;
+    --card: #1a1740;
+    --card2: #221e52;
+    --accent1: #ff6b6b;
+    --accent2: #ffd93d;
+    --accent3: #6bcb77;
+    --accent4: #4d96ff;
+    --purple: #c77dff;
+    --text: #f0eaff;
+    --muted: #9b8ec4;
+    --radius: 20px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(199,125,255,0.12) 0%, transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(77,150,255,0.12) 0%, transparent 40%);
+  }
+
+  /* ── Stars bg ── */
+  .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .star {
+    position: absolute; border-radius: 50%;
+    background: white; opacity: 0;
+    animation: twinkle var(--d) var(--delay) infinite ease-in-out;
+  }
+  @keyframes twinkle {
+    0%,100% { opacity: 0; transform: scale(0.5); }
+    50%       { opacity: 0.7; transform: scale(1); }
+  }
+
+  /* ── Layout ── */
+  .game-wrap { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 24px 16px; }
+
+  /* ── Header ── */
+  .header { text-align: center; margin-bottom: 28px; }
+  .header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(2rem, 6vw, 3.4rem);
+    background: linear-gradient(135deg, var(--accent2), var(--accent1), var(--purple));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    line-height: 1.1; animation: titlePop 0.7s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes titlePop { from { opacity:0; transform: scale(0.6) rotate(-3deg); } to { opacity:1; transform: scale(1) rotate(0); } }
+  .header p { color: var(--muted); font-size: 1rem; margin-top: 6px; }
+
+  /* ── XP Bar ── */
+  .xp-row { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; background: var(--card); border-radius: 50px; padding: 8px 16px; }
+  .xp-label { font-family: 'Fredoka One', cursive; font-size: 0.9rem; color: var(--accent2); white-space: nowrap; }
+  .xp-track { flex:1; height: 14px; background: rgba(255,255,255,0.07); border-radius: 50px; overflow: hidden; }
+  .xp-fill { height: 100%; border-radius: 50px; background: linear-gradient(90deg, var(--accent4), var(--purple)); transition: width 0.6s cubic-bezier(.34,1.56,.64,1); }
+  .level-badge { font-family: 'Fredoka One', cursive; font-size: 0.85rem; background: var(--purple); padding: 2px 12px; border-radius: 50px; white-space: nowrap; }
+  .streak-badge { font-family: 'Fredoka One', cursive; font-size: 0.85rem; background: var(--accent1); padding: 2px 12px; border-radius: 50px; white-space: nowrap; }
+
+  /* ── Tabs ── */
+  .tabs { display: flex; gap: 8px; margin-bottom: 22px; background: var(--card); border-radius: 50px; padding: 6px; }
+  .tab {
+    flex:1; padding: 10px; border: none; border-radius: 40px; cursor: pointer;
+    font-family: 'Fredoka One', cursive; font-size: 0.95rem; transition: all 0.3s;
+    background: transparent; color: var(--muted);
+  }
+  .tab.active { background: linear-gradient(135deg, var(--accent4), var(--purple)); color: white; transform: scale(1.04); }
+  .tab:hover:not(.active) { color: var(--text); background: rgba(255,255,255,0.06); }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--card); border-radius: var(--radius); padding: 24px;
+    border: 1px solid rgba(255,255,255,0.06); margin-bottom: 18px;
+    animation: slideUp 0.4s ease both;
+  }
+  @keyframes slideUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
+  /* ── Theory section ── */
+  .formula-hero {
+    background: linear-gradient(135deg, #1c1857, #2a1060);
+    border: 1px solid rgba(199,125,255,0.3);
+    border-radius: var(--radius); padding: 24px; text-align: center; margin-bottom: 18px;
+  }
+  .formula-display {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(1.3rem, 4vw, 2rem);
+    color: var(--accent2);
+    background: rgba(0,0,0,0.35);
+    display: inline-block; padding: 14px 28px; border-radius: 14px;
+    letter-spacing: 1px; margin: 12px 0;
+  }
+  .vars-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 16px; }
+  .var-card {
+    background: rgba(255,255,255,0.04); border-radius: 14px; padding: 14px;
+    border-left: 4px solid var(--accent4); text-align: left;
+  }
+  .var-card.c2 { border-left-color: var(--accent1); }
+  .var-card.c3 { border-left-color: var(--accent3); }
+  .var-card.c4 { border-left-color: var(--accent2); }
+  .var-name { font-family: 'Fredoka One', cursive; font-size: 1.2rem; color: var(--accent2); }
+  .var-desc { font-size: 0.82rem; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+  .var-example { font-size: 0.8rem; color: var(--accent3); margin-top: 6px; }
+
+  /* ── Steps visual ── */
+  .steps-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .step-pill {
+    flex: 1; min-width: 120px; background: var(--card2); border-radius: 14px; padding: 14px 10px;
+    text-align: center; position: relative;
+  }
+  .step-num { font-family: 'Fredoka One', cursive; font-size: 1.6rem; color: var(--purple); }
+  .step-txt { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+  /* ── Missions ── */
+  .mission-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .mission-title { font-family: 'Fredoka One', cursive; font-size: 1.4rem; flex:1; }
+  .mission-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge { padding: 4px 14px; border-radius: 50px; font-size: 0.78rem; font-weight: 700; }
+  .badge-diff-easy   { background: rgba(107,203,119,0.2); color: var(--accent3); }
+  .badge-diff-medium { background: rgba(255,217,61,0.2);  color: var(--accent2); }
+  .badge-diff-hard   { background: rgba(255,107,107,0.2); color: var(--accent1); }
+  .badge-xp { background: rgba(199,125,255,0.2); color: var(--purple); }
+
+  .scenario-box {
+    background: linear-gradient(135deg, rgba(77,150,255,0.08), rgba(199,125,255,0.08));
+    border: 1px solid rgba(77,150,255,0.2);
+    border-radius: 14px; padding: 18px; margin-bottom: 18px;
+    font-size: 0.95rem; line-height: 1.6;
+  }
+  .scenario-emoji { font-size: 2.5rem; margin-bottom: 8px; display: block; }
+
+  /* ── Input section ── */
+  .inputs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .input-group label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+  .input-group input {
+    width: 100%; padding: 12px 14px; border-radius: 12px;
+    background: var(--card2); border: 2px solid rgba(255,255,255,0.08);
+    color: var(--text); font-family: 'Fredoka One', cursive; font-size: 1.2rem;
+    text-align: center; transition: border-color 0.3s, box-shadow 0.3s;
+    outline: none;
+  }
+  .input-group input:focus { border-color: var(--accent4); box-shadow: 0 0 0 3px rgba(77,150,255,0.2); }
+  .input-group input.correct { border-color: var(--accent3); box-shadow: 0 0 0 3px rgba(107,203,119,0.25); animation: shake 0s; }
+  .input-group input.wrong   { border-color: var(--accent1); box-shadow: 0 0 0 3px rgba(255,107,107,0.25); animation: shake 0.4s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-6px)} 40%,80%{transform:translateX(6px)} }
+
+  /* ── Buttons ── */
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    padding: 14px 28px; border: none; border-radius: 50px; cursor: pointer;
+    font-family: 'Fredoka One', cursive; font-size: 1rem; transition: all 0.25s;
+    flex: 1; min-width: 120px;
+  }
+  .btn:active { transform: scale(0.95); }
+  .btn-primary { background: linear-gradient(135deg, var(--accent4), var(--purple)); color: white; }
+  .btn-primary:hover { filter: brightness(1.15); transform: scale(1.04); }
+  .btn-hint { background: rgba(255,217,61,0.15); color: var(--accent2); border: 1px solid rgba(255,217,61,0.3); }
+  .btn-hint:hover { background: rgba(255,217,61,0.25); }
+  .btn-skip { background: rgba(255,255,255,0.05); color: var(--muted); }
+  .btn-skip:hover { color: var(--text); }
+
+  /* ── Feedback ── */
+  .feedback-box {
+    border-radius: 14px; padding: 16px 20px; margin-top: 14px;
+    display: none; animation: popIn 0.4s cubic-bezier(.34,1.56,.64,1) both;
+    font-size: 0.95rem; line-height: 1.6;
+  }
+  @keyframes popIn { from { opacity:0; transform:scale(0.8); } to { opacity:1; transform:scale(1); } }
+  .feedback-box.win  { background: rgba(107,203,119,0.12); border: 1px solid rgba(107,203,119,0.4); }
+  .feedback-box.lose { background: rgba(255,107,107,0.10); border: 1px solid rgba(255,107,107,0.3); }
+  .feedback-box.hint { background: rgba(255,217,61,0.10); border: 1px solid rgba(255,217,61,0.3); }
+  .feedback-title { font-family: 'Fredoka One', cursive; font-size: 1.2rem; margin-bottom: 6px; }
+  .feedback-box.win  .feedback-title { color: var(--accent3); }
+  .feedback-box.lose .feedback-title { color: var(--accent1); }
+  .feedback-box.hint .feedback-title { color: var(--accent2); }
+
+  /* ── Progress dots ── */
+  .progress-dots { display: flex; gap: 8px; justify-content: center; margin: 18px 0 0; flex-wrap: wrap; }
+  .dot {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: rgba(255,255,255,0.1); transition: all 0.4s;
+  }
+  .dot.done  { background: var(--accent3); box-shadow: 0 0 8px var(--accent3); }
+  .dot.wrong { background: var(--accent1); }
+  .dot.active { background: var(--accent4); box-shadow: 0 0 10px var(--accent4); transform: scale(1.3); }
+
+  /* ── Score panel ── */
+  .score-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+  .score-card { background: var(--card2); border-radius: 14px; padding: 16px; text-align: center; }
+  .score-val { font-family: 'Fredoka One', cursive; font-size: 2rem; color: var(--accent2); }
+  .score-lbl { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+  /* ── Calculator ── */
+  .calc-section { background: var(--card2); border-radius: 14px; padding: 18px; margin-bottom: 18px; }
+  .calc-title { font-family: 'Fredoka One', cursive; color: var(--purple); margin-bottom: 14px; font-size: 1.1rem; }
+  .calc-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .calc-result {
+    margin-top: 14px; padding: 14px; background: rgba(199,125,255,0.1);
+    border-radius: 12px; text-align: center;
+    font-family: 'Fredoka One', cursive; font-size: 1.3rem; color: var(--purple);
+    min-height: 52px; display: flex; align-items: center; justify-content: center;
+    border: 1px solid rgba(199,125,255,0.25);
+  }
+
+  /* ── Achievements ── */
+  .achievements-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .achievement {
+    background: var(--card2); border-radius: 14px; padding: 16px; text-align: center;
+    border: 1px solid rgba(255,255,255,0.05); transition: all 0.3s;
+    opacity: 0.35;
+  }
+  .achievement.unlocked { opacity: 1; border-color: rgba(255,217,61,0.4); background: rgba(255,217,61,0.06); }
+  .achievement.unlocked:hover { transform: scale(1.05); }
+  .ach-icon { font-size: 2rem; }
+  .ach-name { font-family: 'Fredoka One', cursive; font-size: 0.85rem; margin-top: 6px; color: var(--accent2); }
+  .ach-desc { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed; top: 24px; left: 50%; transform: translateX(-50%) translateY(-80px);
+    background: linear-gradient(135deg, #1e1b4b, #2d1b69);
+    border: 1px solid rgba(199,125,255,0.5); border-radius: 50px;
+    padding: 12px 28px; font-family: 'Fredoka One', cursive; font-size: 1rem;
+    color: var(--accent2); z-index: 999; transition: transform 0.5s cubic-bezier(.34,1.56,.64,1);
+    white-space: nowrap; box-shadow: 0 4px 30px rgba(0,0,0,0.5);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── Section toggle ── */
+  .section { display: none; }
+  .section.active { display: block; animation: slideUp 0.35s ease both; }
+
+  /* ── Responsive ── */
+  @media (max-width: 500px) {
+    .tabs { flex-direction: column; border-radius: 18px; }
+    .tab { border-radius: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Stars -->
+<div class="stars" id="stars"></div>
+
+<div class="game-wrap">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>🎮 SampleQuest</h1>
+    <p>Domina el cálculo de muestras estadísticas</p>
+  </div>
+
+  <!-- XP Bar -->
+  <div class="xp-row">
+    <span class="xp-label">⚡ XP</span>
+    <div class="xp-track"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+    <span class="level-badge" id="levelBadge">Nv. 1</span>
+    <span class="streak-badge" id="streakBadge">🔥 0</span>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="showSection('teoria')">📚 Teoría</button>
+    <button class="tab" onclick="showSection('misiones')">🎯 Misiones</button>
+    <button class="tab" onclick="showSection('calculadora')">🧮 Calculadora</button>
+    <button class="tab" onclick="showSection('logros')">🏆 Logros</button>
+  </div>
+
+  <!-- ═══════ TEORÍA ═══════ -->
+  <div class="section active" id="teoria">
+
+    <div class="card">
+      <div class="formula-hero">
+        <div style="font-family:'Fredoka One',cursive;font-size:1.1rem;color:var(--muted);margin-bottom:8px;">
+          📐 La Fórmula Mágica de la Muestra
+        </div>
+        <div class="formula-display">n = (Z² × p × q × N) / (e² × (N-1) + Z² × p × q)</div>
+        <div style="font-size:0.82rem;color:var(--muted);margin-top:10px;">
+          Para poblaciones finitas (cuando conoces el total)
+        </div>
+      </div>
+
+      <div class="vars-grid">
+        <div class="var-card">
+          <div class="var-name">n</div>
+          <div class="var-desc">Tamaño de la muestra — cuántas personas encuestas</div>
+          <div class="var-example">🎯 Lo que queremos calcular</div>
+        </div>
+        <div class="var-card c2">
+          <div class="var-name">N</div>
+          <div class="var-desc">Tamaño de la población total</div>
+          <div class="var-example">📌 Ej: 500 estudiantes en tu escuela</div>
+        </div>
+        <div class="var-card c3">
+          <div class="var-name">Z</div>
+          <div class="var-desc">Nivel de confianza (en tabla Z)</div>
+          <div class="var-example">📌 90%→1.645 | 95%→1.96 | 99%→2.576</div>
+        </div>
+        <div class="var-card c4">
+          <div class="var-name">e</div>
+          <div class="var-desc">Margen de error (decimal)</div>
+          <div class="var-example">📌 5% → 0.05, 10% → 0.10</div>
+        </div>
+        <div class="var-card" style="border-left-color:var(--accent1)">
+          <div class="var-name">p y q</div>
+          <div class="var-desc">Probabilidad de éxito y fracaso. p+q = 1</div>
+          <div class="var-example">📌 Sin datos: usa p=0.5, q=0.5</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-family:'Fredoka One',cursive;font-size:1.1rem;margin-bottom:14px;color:var(--accent4);">
+        🚀 Pasos para calcular la muestra
+      </div>
+      <div class="steps-row">
+        <div class="step-pill"><div class="step-num">1</div><div class="step-txt">Identifica N, Z, e, p y q</div></div>
+        <div class="step-pill"><div class="step-num">2</div><div class="step-txt">Calcula Z² × p × q</div></div>
+        <div class="step-pill"><div class="step-num">3</div><div class="step-txt">Multiplica por N</div></div>
+        <div class="step-pill"><div class="step-num">4</div><div class="step-txt">Calcula el denominador</div></div>
+        <div class="step-pill"><div class="step-num">5</div><div class="step-txt">Divide y redondea n</div></div>
+      </div>
+    </div>
+
+    <div class="card" style="background:linear-gradient(135deg,rgba(107,203,119,0.08),rgba(77,150,255,0.08));border-color:rgba(107,203,119,0.2)">
+      <div style="font-family:'Fredoka One',cursive;font-size:1.1rem;margin-bottom:12px;color:var(--accent3);">
+        💡 Ejemplo Resuelto
+      </div>
+      <div style="line-height:1.8;font-size:0.9rem;">
+        <strong style="color:var(--accent2)">Escenario:</strong> Quieres saber si les gusta el nuevo menú de la cafetería a los 300 alumnos de tu escuela.<br>
+        Usas 95% de confianza (Z=1.96), error del 5% (e=0.05), y sin info previa (p=q=0.5).<br><br>
+        <strong style="color:var(--purple)">Numerador:</strong> 1.96² × 0.5 × 0.5 × 300 = 3.8416 × 0.25 × 300 = <span style="color:var(--accent2)">288.12</span><br>
+        <strong style="color:var(--purple)">Denominador:</strong> 0.05² × (300-1) + 1.96² × 0.25 = 0.7475 + 0.9604 = <span style="color:var(--accent2)">1.7079</span><br>
+        <strong style="color:var(--accent3)">n = 288.12 / 1.7079 ≈ </strong><span style="font-family:'Fredoka One',cursive;font-size:1.3rem;color:var(--accent2)">169 alumnos</span>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:10px">
+      <button class="btn btn-primary" style="max-width:260px" onclick="showSection('misiones')">
+        🎮 ¡Ir a Misiones!
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════ MISIONES ═══════ -->
+  <div class="section" id="misiones">
+
+    <!-- Score panel -->
+    <div class="score-grid" style="margin-bottom:18px">
+      <div class="score-card"><div class="score-val" id="scoreDisplay">0</div><div class="score-lbl">⭐ Puntos</div></div>
+      <div class="score-card"><div class="score-val" id="correctDisplay">0</div><div class="score-lbl">✅ Correctas</div></div>
+      <div class="score-card"><div class="score-val" id="missionDisplay">0/<span id="totalMissions">0</span></div><div class="score-lbl">🎯 Misiones</div></div>
+    </div>
+
+    <!-- Mission card -->
+    <div class="card" id="missionCard">
+      <div class="mission-header">
+        <div class="mission-title" id="missionTitle">Cargando misión...</div>
+        <div class="mission-meta">
+          <span class="badge" id="diffBadge">Fácil</span>
+          <span class="badge badge-xp" id="xpBadge">+100 XP</span>
+        </div>
+      </div>
+
+      <div class="scenario-box">
+        <span class="scenario-emoji" id="scenarioEmoji">🎭</span>
+        <span id="scenarioText"></span>
+      </div>
+
+      <!-- Step-by-step inputs -->
+      <div id="stepsContainer"></div>
+
+      <div class="btn-row" style="margin-top:14px">
+        <button class="btn btn-primary" onclick="checkAnswer()">🔍 Verificar</button>
+        <button class="btn btn-hint" onclick="showHint()">💡 Pista</button>
+        <button class="btn btn-skip" onclick="nextMission()">⏭ Siguiente</button>
+      </div>
+
+      <div class="feedback-box" id="feedbackBox">
+        <div class="feedback-title" id="feedbackTitle"></div>
+        <div id="feedbackText"></div>
+      </div>
+    </div>
+
+    <div class="progress-dots" id="progressDots"></div>
+  </div>
+
+  <!-- ═══════ CALCULADORA ═══════ -->
+  <div class="section" id="calculadora">
+    <div class="card">
+      <div style="font-family:'Fredoka One',cursive;font-size:1.2rem;margin-bottom:4px;color:var(--purple)">
+        🧮 Calculadora de Muestra
+      </div>
+      <div style="font-size:0.82rem;color:var(--muted);margin-bottom:16px">Escribe los valores y obtén el resultado al instante</div>
+
+      <div class="calc-section">
+        <div class="calc-title">Elige el nivel de confianza:</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <button class="btn" style="flex:none;padding:8px 18px;font-size:0.85rem" onclick="setConf(90,1.645,this)">90% → Z=1.645</button>
+          <button class="btn btn-primary" style="flex:none;padding:8px 18px;font-size:0.85rem" id="confActive" onclick="setConf(95,1.96,this)">95% → Z=1.96 ⭐</button>
+          <button class="btn" style="flex:none;padding:8px 18px;font-size:0.85rem" onclick="setConf(99,2.576,this)">99% → Z=2.576</button>
+        </div>
+      </div>
+
+      <div class="calc-inputs">
+        <div class="input-group">
+          <label>N — Población total</label>
+          <input type="number" id="cN" placeholder="Ej: 500" oninput="calcMuestra()">
+        </div>
+        <div class="input-group">
+          <label>e — Margen de error (%)</label>
+          <input type="number" id="cE" placeholder="Ej: 5" oninput="calcMuestra()">
+        </div>
+        <div class="input-group">
+          <label>p — Probabilidad (%)</label>
+          <input type="number" id="cP" placeholder="50 si no sabes" value="50" oninput="calcMuestra()">
+        </div>
+      </div>
+
+      <div class="calc-result" id="calcResult">
+        Ingresa los valores para ver el resultado 👆
+      </div>
+
+      <div id="calcSteps" style="margin-top:12px;font-size:0.82rem;color:var(--muted);line-height:1.8;display:none"></div>
+    </div>
+  </div>
+
+  <!-- ═══════ LOGROS ═══════ -->
+  <div class="section" id="logros">
+    <div class="card">
+      <div style="font-family:'Fredoka One',cursive;font-size:1.2rem;margin-bottom:16px;color:var(--accent2)">
+        🏆 Tus Logros
+      </div>
+      <div class="achievements-grid" id="achievementsGrid"></div>
+    </div>
+    <div class="card">
+      <div style="font-family:'Fredoka One',cursive;font-size:1.1rem;margin-bottom:12px;color:var(--accent4)">📊 Tus Estadísticas</div>
+      <div class="score-grid">
+        <div class="score-card"><div class="score-val" id="statTotal">0</div><div class="score-lbl">Intentos</div></div>
+        <div class="score-card"><div class="score-val" id="statAcc">0%</div><div class="score-lbl">Precisión</div></div>
+        <div class="score-card"><div class="score-val" id="statBest">0</div><div class="score-lbl">Racha máx.</div></div>
+        <div class="score-card"><div class="score-val" id="statXP">0</div><div class="score-lbl">XP total</div></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end game-wrap -->
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════
+   ESTADO DEL JUEGO
+═══════════════════════════════════ */
+const state = {
+  xp: 0, level: 1, score: 0, streak: 0, maxStreak: 0,
+  correct: 0, attempts: 0, missionIdx: 0, completed: [],
+  confZ: 1.96, hintUsed: false
+};
+
+/* ═══════════════════════════════════
+   MISIONES
+═══════════════════════════════════ */
+const missions = [
+  {
+    title: "🏫 La encuesta de la cafetería",
+    emoji: "🍕",
+    diff: "easy", xp: 100,
+    scenario: "Eres el presidente del comité estudiantil. Quieres saber si los 300 alumnos de tu escuela prefieren pizza o tacos en la cafetería. Usarás 95% de confianza (Z=1.96), margen de error del 5% (e=0.05) y sin información previa (p=q=0.5).",
+    N:300, Z:1.96, e:0.05, p:0.5, q:0.5,
+    answer: 169,
+    steps: [
+      { label: "¿Cuál es el valor de N (población)?", answer: 300 },
+      { label: "¿Cuánto es Z² ? (1.96² = ?)", answer: 3.8416, tolerance: 0.01 },
+      { label: "¿Cuánto es p×q?", answer: 0.25, tolerance: 0.01 },
+      { label: "Resultado final n = ?", answer: 169 }
+    ],
+    hint: "Numerador = 1.96² × 0.5 × 0.5 × 300. Denominador = 0.05² × 299 + 1.96² × 0.25"
+  },
+  {
+    title: "🎮 Gamers de la ciudad",
+    emoji: "🕹️",
+    diff: "easy", xp: 120,
+    scenario: "Una empresa de videojuegos quiere saber cuántos de los 800 jóvenes de una colonia juegan más de 2 horas al día. Sin información previa, con 95% de confianza y 8% de margen de error.",
+    N:800, Z:1.96, e:0.08, p:0.5, q:0.5,
+    answer: 138,
+    steps: [
+      { label: "¿Cuál es la población total (N)?", answer: 800 },
+      { label: "¿Cuánto es e² ? (0.08² = ?)", answer: 0.0064, tolerance: 0.0001 },
+      { label: "¿Cuánto es Z² × p × q?", answer: 0.9604, tolerance: 0.005 },
+      { label: "Resultado final n = ?", answer: 138 }
+    ],
+    hint: "e = 0.08 porque 8% = 0.08. Recuerda: Z=1.96, p=q=0.5"
+  },
+  {
+    title: "📱 Redes sociales en secundaria",
+    emoji: "📱",
+    diff: "medium", xp: 180,
+    scenario: "Un investigador quiere estudiar el uso de redes sociales en los 1,200 alumnos de una secundaria grande. Sabe por estudios previos que el 70% usa Instagram (p=0.70). Usará 90% de confianza (Z=1.645) y error del 5%.",
+    N:1200, Z:1.645, e:0.05, p:0.70, q:0.30,
+    answer: 232,
+    steps: [
+      { label: "¿Cuánto es p × q? (0.70 × 0.30)", answer: 0.21, tolerance: 0.01 },
+      { label: "¿Cuánto es Z² ? (1.645² = ?)", answer: 2.706, tolerance: 0.01 },
+      { label: "Numerador: Z² × p × q × N = ?", answer: 681.0, tolerance: 5 },
+      { label: "Resultado final n = ?", answer: 232 }
+    ],
+    hint: "p=0.70 y q=0.30 (porque p+q=1). Z para 90% es 1.645"
+  },
+  {
+    title: "🌮 El mercado de tacos",
+    emoji: "🌮",
+    diff: "medium", xp: 200,
+    scenario: "Un taquero quiere saber cuántos de sus 500 clientes mensuales recomendarían su local. No tiene información previa. Quiere una confianza del 99% (Z=2.576) con margen de error del 10%.",
+    N:500, Z:2.576, e:0.10, p:0.5, q:0.5,
+    answer: 155,
+    steps: [
+      { label: "¿Cuánto es Z² ? (2.576² = ?)", answer: 6.635, tolerance: 0.01 },
+      { label: "¿Cuánto es e² ? (0.10² = ?)", answer: 0.01, tolerance: 0.001 },
+      { label: "Denominador: e²×(N-1) + Z²×p×q = ?", answer: 6.6479, tolerance: 0.05 },
+      { label: "Resultado final n = ?", answer: 155 }
+    ],
+    hint: "Z=2.576 para 99%. e=0.10 porque 10%=0.10. El denominador = 0.01×499 + 6.635×0.25"
+  },
+  {
+    title: "🏃 Hábitos deportivos",
+    emoji: "⚽",
+    diff: "hard", xp: 280,
+    scenario: "Un municipio quiere conocer los hábitos deportivos de sus 5,000 jóvenes de 12-18 años. Estudios previos indican que el 40% practica algún deporte (p=0.40). Se usará 95% de confianza y 3% de margen de error.",
+    N:5000, Z:1.96, e:0.03, p:0.40, q:0.60,
+    answer: 961,
+    steps: [
+      { label: "¿Cuánto es p × q? (0.40 × 0.60)", answer: 0.24, tolerance: 0.01 },
+      { label: "Numerador: 1.96² × 0.24 × 5000 = ?", answer: 4613.4, tolerance: 10 },
+      { label: "¿Cuánto es e² × (N-1)? (0.0009 × 4999)", answer: 4.499, tolerance: 0.05 },
+      { label: "Resultado final n = ?", answer: 961 }
+    ],
+    hint: "e=0.03 porque 3%=0.03. El denominador = 0.03²×4999 + 1.96²×0.24"
+  },
+  {
+    title: "🎵 Festival de música escolar",
+    emoji: "🎸",
+    diff: "hard", xp: 300,
+    scenario: "El comité organizador de un festival necesita encuestar a los 2,500 estudiantes universitarios del campus. Sin información previa, con 99% de confianza (Z=2.576) y margen de error del 4%.",
+    N:2500, Z:2.576, e:0.04, p:0.5, q:0.5,
+    answer: 808,
+    steps: [
+      { label: "¿Cuánto es Z² × p × q? (2.576²×0.25)", answer: 1.658, tolerance: 0.01 },
+      { label: "Numerador: 1.658 × 2500 = ?", answer: 4146, tolerance: 10 },
+      { label: "Denominador completo = ?", answer: 5.6388, tolerance: 0.05 },
+      { label: "Resultado final n = ?", answer: 808 }
+    ],
+    hint: "Denominador = 0.04²×2499 + 2.576²×0.25 = 3.9984 + 1.6588"
+  }
+];
+
+/* ═══════════════════════════════════
+   LOGROS
+═══════════════════════════════════ */
+const achievements = [
+  { id:'first', icon:'🌟', name:'Primera Muestra', desc:'Completa tu primera misión', cond: s => s.correct >= 1 },
+  { id:'streak3', icon:'🔥', name:'En Llamas', desc:'3 correctas seguidas', cond: s => s.streak >= 3 },
+  { id:'streak5', icon:'⚡', name:'Imparable', desc:'5 correctas seguidas', cond: s => s.streak >= 5 },
+  { id:'all',   icon:'👑', name:'Maestro Muestral', desc:'Completa todas las misiones', cond: s => s.correct >= missions.length },
+  { id:'xp500', icon:'💎', name:'XP Máster', desc:'Acumula 500 XP', cond: s => s.xp >= 500 },
+  { id:'noHint', icon:'🧠', name:'Sin Pistas', desc:'Resuelve 3 seguidas sin pistas', cond: s => s._noHintStreak >= 3 },
+];
+state._noHintStreak = 0;
+
+/* ═══════════════════════════════════
+   STARS BACKGROUND
+═══════════════════════════════════ */
+(function(){
+  const c = document.getElementById('stars');
+  for(let i=0;i<80;i++){
+    const s = document.createElement('div');
+    s.className='star';
+    const size = Math.random()*3+1;
+    s.style.cssText=`width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${2+Math.random()*4}s;--delay:${Math.random()*5}s`;
+    c.appendChild(s);
+  }
+})();
+
+/* ═══════════════════════════════════
+   TABS
+═══════════════════════════════════ */
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const tabs = ['teoria','misiones','calculadora','logros'];
+  document.querySelectorAll('.tab')[tabs.indexOf(id)].classList.add('active');
+  if(id==='misiones') renderMission();
+  if(id==='logros') renderAchievements();
+}
+
+/* ═══════════════════════════════════
+   MISIONES
+═══════════════════════════════════ */
+function renderMission() {
+  const m = missions[state.missionIdx];
+  if(!m) {
+    document.getElementById('missionCard').innerHTML = `
+      <div style="text-align:center;padding:40px 20px">
+        <div style="font-size:4rem">🏆</div>
+        <div style="font-family:'Fredoka One',cursive;font-size:2rem;color:var(--accent2);margin:12px 0">¡Misión Completada!</div>
+        <div style="color:var(--muted)">Has terminado todas las misiones. ¡Eres un maestro de la estadística!</div>
+        <button class="btn btn-primary" style="margin-top:20px;max-width:200px" onclick="state.missionIdx=0;renderMission()">🔄 Reiniciar</button>
+      </div>`;
+    return;
+  }
+  const diffClass = {easy:'badge-diff-easy',medium:'badge-diff-medium',hard:'badge-diff-hard'}[m.diff];
+  const diffLabel = {easy:'⭐ Fácil',medium:'⚡ Medio',hard:'💀 Difícil'}[m.diff];
+  document.getElementById('missionTitle').textContent = m.title;
+  document.getElementById('diffBadge').className = 'badge ' + diffClass;
+  document.getElementById('diffBadge').textContent = diffLabel;
+  document.getElementById('xpBadge').textContent = '+' + m.xp + ' XP';
+  document.getElementById('scenarioEmoji').textContent = m.emoji;
+  document.getElementById('scenarioText').textContent = m.scenario;
+  document.getElementById('feedbackBox').style.display='none';
+  state.hintUsed = false;
+
+  // Steps
+  const sc = document.getElementById('stepsContainer');
+  sc.innerHTML = `<div class="inputs-grid">` +
+    m.steps.map((step,i) => `
+      <div class="input-group">
+        <label>${step.label}</label>
+        <input type="number" id="step${i}" step="any" placeholder="Tu respuesta">
+      </div>`).join('') +
+    `</div>`;
+
+  // Progress dots
+  const pd = document.getElementById('progressDots');
+  pd.innerHTML = missions.map((_, i) => {
+    let cls = 'dot';
+    if(state.completed.includes(i)) cls+=' done';
+    else if(i===state.missionIdx) cls+=' active';
+    return `<div class="${cls}"></div>`;
+  }).join('');
+
+  document.getElementById('totalMissions').textContent = missions.length;
+  document.getElementById('missionDisplay').innerHTML = `${state.correct}/<span id="totalMissions">${missions.length}</span>`;
+}
+
+function checkAnswer() {
+  const m = missions[state.missionIdx];
+  if(!m) return;
+
+  let allCorrect = true;
+  let firstWrong = -1;
+
+  m.steps.forEach((step, i) => {
+    const inp = document.getElementById('step'+i);
+    const val = parseFloat(inp.value);
+    const tol = step.tolerance || 1;
+    const ok = !isNaN(val) && Math.abs(val - step.answer) <= tol;
+    inp.className = ok ? 'correct' : 'wrong';
+    if(!ok) { allCorrect = false; if(firstWrong<0) firstWrong=i; }
+  });
+
+  state.attempts++;
+  const fb = document.getElementById('feedbackBox');
+  fb.style.display='block';
+
+  if(allCorrect) {
+    const bonus = state.hintUsed ? 0.7 : 1;
+    const earned = Math.floor(m.xp * bonus);
+    state.xp += earned;
+    state.score += earned;
+    state.correct++;
+    state.streak++;
+    if(!state.hintUsed) state._noHintStreak++;
+    else state._noHintStreak=0;
+    if(state.streak > state.maxStreak) state.maxStreak = state.streak;
+    if(!state.completed.includes(state.missionIdx)) state.completed.push(state.missionIdx);
+
+    fb.className='feedback-box win';
+    document.getElementById('feedbackTitle').textContent = getWinMessage();
+    document.getElementById('feedbackText').innerHTML = `
+      Ganaste <strong style="color:var(--accent2)">+${earned} XP</strong>
+      ${state.hintUsed ? '<em style="color:var(--muted)">(con pista)</em>' : '🧠 ¡Sin pistas!'}<br>
+      <span style="color:var(--muted);font-size:0.85rem">n ≈ ${m.answer} personas a encuestar.</span>`;
+
+    updateUI();
+    checkAchievements();
+    setTimeout(nextMission, 2200);
+  } else {
+    state.streak = 0;
+    state._noHintStreak = 0;
+    fb.className='feedback-box lose';
+    document.getElementById('feedbackTitle').textContent = getLoseMessage();
+    document.getElementById('feedbackText').innerHTML =
+      `Revisa el paso <strong>${firstWrong+1}</strong>. ¡Tú puedes! 💪<br>
+      <span style="color:var(--muted);font-size:0.85rem">Fíjate bien en los decimales.</span>`;
+    updateUI();
+  }
+}
+
+function showHint() {
+  const m = missions[state.missionIdx];
+  state.hintUsed = true;
+  const fb = document.getElementById('feedbackBox');
+  fb.style.display='block';
+  fb.className='feedback-box hint';
+  document.getElementById('feedbackTitle').textContent = '💡 Pista';
+  document.getElementById('feedbackText').textContent = m.hint;
+}
+
+function nextMission() {
+  if(state.missionIdx < missions.length - 1) {
+    state.missionIdx++;
+  } else {
+    state.missionIdx = 0;
+  }
+  renderMission();
+  document.getElementById('feedbackBox').style.display='none';
+}
+
+function getWinMessage() {
+  const msgs = ['🎉 ¡Correcto!', '🚀 ¡Genial!', '⚡ ¡Perfecto!', '🔥 ¡Exacto!', '🌟 ¡Brillante!'];
+  return msgs[Math.floor(Math.random()*msgs.length)];
+}
+function getLoseMessage() {
+  const msgs = ['😅 Casi...', '🤔 Hmm, revisa', '💪 ¡Inténtalo!', '🧐 Checa los datos'];
+  return msgs[Math.floor(Math.random()*msgs.length)];
+}
+
+/* ═══════════════════════════════════
+   CALCULADORA
+═══════════════════════════════════ */
+let confButtons = [];
+function setConf(pct, z, btn) {
+  state.confZ = z;
+  document.querySelectorAll('.calc-section .btn').forEach(b => {
+    b.className = 'btn';
+    b.style = 'flex:none;padding:8px 18px;font-size:0.85rem';
+  });
+  btn.className = 'btn btn-primary';
+  btn.style = 'flex:none;padding:8px 18px;font-size:0.85rem';
+  calcMuestra();
+}
+
+function calcMuestra() {
+  const N = parseFloat(document.getElementById('cN').value);
+  const eRaw = parseFloat(document.getElementById('cE').value);
+  const pRaw = parseFloat(document.getElementById('cP').value);
+  const Z = state.confZ;
+
+  if(isNaN(N)||isNaN(eRaw)||isNaN(pRaw)||N<=0||eRaw<=0||eRaw>=100||pRaw<0||pRaw>100) {
+    document.getElementById('calcResult').textContent = 'Ingresa valores válidos 👆';
+    document.getElementById('calcSteps').style.display='none';
+    return;
+  }
+
+  const e = eRaw/100;
+  const p = pRaw/100;
+  const q = 1-p;
+  const Z2 = Z*Z;
+  const num = Z2*p*q*N;
+  const den = (e*e*(N-1)) + Z2*p*q;
+  const n = Math.ceil(num/den);
+
+  document.getElementById('calcResult').innerHTML =
+    `🎯 Necesitas encuestar <span style="color:var(--accent2);font-size:1.5rem"> ${n} </span> personas`;
+
+  const stepsDiv = document.getElementById('calcSteps');
+  stepsDiv.style.display='block';
+  stepsDiv.innerHTML = `
+    <strong style="color:var(--purple)">📐 Paso a paso:</strong><br>
+    • Z = ${Z} → Z² = ${Z2.toFixed(4)}<br>
+    • p = ${p.toFixed(2)}, q = ${q.toFixed(2)} → p×q = ${(p*q).toFixed(4)}<br>
+    • Numerador: ${Z2.toFixed(4)} × ${(p*q).toFixed(4)} × ${N} = <strong style="color:var(--accent2)">${num.toFixed(2)}</strong><br>
+    • Denominador: ${(e*e).toFixed(6)} × ${(N-1)} + ${Z2.toFixed(4)} × ${(p*q).toFixed(4)} = <strong style="color:var(--accent2)">${den.toFixed(4)}</strong><br>
+    • n = ${num.toFixed(2)} / ${den.toFixed(4)} = ${(num/den).toFixed(2)} → <strong style="color:var(--accent3)">n = ${n}</strong>
+  `;
+}
+
+/* ═══════════════════════════════════
+   UI / XP / LEVEL
+═══════════════════════════════════ */
+function updateUI() {
+  // XP & Level
+  const xpPerLevel = 300;
+  state.level = Math.floor(state.xp / xpPerLevel) + 1;
+  const pct = ((state.xp % xpPerLevel) / xpPerLevel) * 100;
+  document.getElementById('xpFill').style.width = pct + '%';
+  document.getElementById('levelBadge').textContent = 'Nv. ' + state.level;
+  document.getElementById('streakBadge').textContent = '🔥 ' + state.streak;
+  document.getElementById('scoreDisplay').textContent = state.score;
+  document.getElementById('correctDisplay').textContent = state.correct;
+  // Stats page
+  document.getElementById('statTotal').textContent = state.attempts;
+  document.getElementById('statAcc').textContent = state.attempts ? Math.round(state.correct/state.attempts*100)+'%' : '0%';
+  document.getElementById('statBest').textContent = state.maxStreak;
+  document.getElementById('statXP').textContent = state.xp;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+/* ═══════════════════════════════════
+   ACHIEVEMENTS
+═══════════════════════════════════ */
+let unlocked = new Set();
+
+function checkAchievements() {
+  achievements.forEach(a => {
+    if(!unlocked.has(a.id) && a.cond(state)) {
+      unlocked.add(a.id);
+      setTimeout(() => showToast('🏆 Logro desbloqueado: ' + a.name), 500);
+    }
+  });
+  renderAchievements();
+}
+
+function renderAchievements() {
+  const g = document.getElementById('achievementsGrid');
+  g.innerHTML = achievements.map(a => `
+    <div class="achievement ${unlocked.has(a.id)?'unlocked':''}">
+      <div class="ach-icon">${a.icon}</div>
+      <div class="ach-name">${a.name}</div>
+      <div class="ach-desc">${a.desc}</div>
+    </div>`).join('');
+}
+
+/* ═══════════════════════════════════
+   INIT
+═══════════════════════════════════ */
+renderMission();
+renderAchievements();
+updateUI();
+</script>
+</body>
+</html>
